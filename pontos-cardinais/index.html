@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pontos cardinais com a Tatá</title>
+<meta name="claude:search" content="Jogo infantil em português sobre os pontos cardinais e colaterais: rosa dos ventos interativa com o caminho do Sol, missões em um mapa quadriculado (para que lado fica, siga as ordens, caça ao tesouro) com uma tartaruga guiada por uma bússola de botões, e um quiz. Inclui os nomes em alemão (Norden, Osten, Süden, Westen). Estilo de jogo educativo de geografia com estrelas, sons e confete.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: aventureiro e paciente; a Tatá exploradora aprende a se orientar com uma criança de 8 anos
+   IDEA: um mapa de caça ao tesouro com uma grande rosa dos ventos e uma bússola de botões para andar
+   PICTURE: a rosa dos ventos gigante com o Sol girando em volta; nos jogos, o mapa quadriculado com a Tatá
+   COLOUR and TYPE: verde-campo e céu como base; cada direção com sua cor (N vermelho da agulha, L laranja do nascer, S azul, O roxo do pôr do sol); Baloo 2 + Nunito
+   LAYOUT: Tatá no topo, conteúdo no meio (mapa + bússola de botões lado a lado ou empilhados), abas embaixo */
+:root{color-scheme:light dark;--bg:light-dark(#e3f4e6,#0e1f1a);--ink:light-dark(#13233a,#eef7f1);--pan:light-dark(#fff,#18352c);--soft:light-dark(#eef8f0,#24493d);--sun:#ffc93c;--edge:light-dark(#13233a,#04100c);--pink:#ff6fae;
+ --N:#f26b5b;--L:#f8a541;--S:#5aa9ff;--O:#a98ce8;--X:#9fb3a8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:800 17px Nunito,sans-serif;min-height:48px;padding:10px 18px;border-radius:16px;border:3px solid var(--edge);background:var(--sun);color:#13233a;cursor:pointer;box-shadow:0 4px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+button:disabled{cursor:default;opacity:.5}
+.ghost{background:var(--pan);color:var(--ink)}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+@keyframes pop{40%{transform:scale(1.3)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--pan);border-bottom:3px solid var(--edge);z-index:8}
+#tata{width:64px;flex:none;animation:bob 3s ease-in-out infinite;transform-origin:50% 90%;overflow:visible}
+#tata .m-sad{display:none}#tata.sad .m-sad{display:block}#tata.sad .m-happy{display:none}
+#tata.hop{animation:hop .7s}#tata.sad{animation:shake .5s}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes hop{30%{transform:translateY(-16px) rotate(-8deg)}60%{transform:translateY(0) scale(1.1,.9)}}
+.bubble{flex:1;background:var(--soft);border:3px solid var(--edge);border-radius:18px;padding:6px 14px;position:relative;font-weight:800;font-size:18px;line-height:1.25;min-height:48px;display:flex;align-items:center}
+.bubble::before{content:"";position:absolute;left:-12px;top:14px;border:9px solid transparent;border-right-color:var(--edge)}
+#fala.in{animation:fade .35s}
+.pill{background:var(--soft);border:3px solid var(--edge);border-radius:99px;padding:3px 12px;font-weight:800;white-space:nowrap;font-size:16px}
+.pill b{color:#d99a00}
+.pop{animation:pop .5s}
+.ic{width:46px;min-height:46px;padding:0;display:grid;place-items:center;background:var(--soft);color:var(--ink)}
+.ic svg{width:22px;height:22px}
+.score{display:flex;gap:6px;align-items:center}
+@media(max-width:640px){#tata{width:44px}.bubble{font-size:14px;padding:4px 9px;min-height:44px}.bubble::before{display:none}.pill{font-size:14px;padding:2px 8px}.ic{width:40px;min-height:40px}}
+</style>
+<header class="top">
+  <svg id="tata" viewBox="0 0 90 64" role="img" aria-label="Tatá, a tartaruga exploradora">
+    <ellipse cx="22" cy="50" rx="10" ry="5" fill="#8fd694" stroke="#13233a" stroke-width="2"/>
+    <ellipse cx="58" cy="52" rx="10" ry="5" fill="#8fd694" stroke="#13233a" stroke-width="2"/>
+    <ellipse cx="40" cy="38" rx="28" ry="19" fill="#3bb273" stroke="#13233a" stroke-width="2.5"/>
+    <path d="M40 21v34M16 34h48M24 26l8 10-8 12M56 26l-8 10 8 12" stroke="#1e7a4a" stroke-width="2" fill="none"/>
+    <circle cx="74" cy="28" r="11" fill="#8fd694" stroke="#13233a" stroke-width="2.5"/>
+    <circle cx="77" cy="25" r="3" fill="#13233a"/><circle cx="78" cy="24" r="1" fill="#fff"/>
+    <path class="m-happy" d="M70 32q5 5 10 0" stroke="#13233a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path class="m-sad" d="M70 35q5-4 10 0" stroke="#13233a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M60 18q14-14 28 0z" fill="#d9a441" stroke="#13233a" stroke-width="2" stroke-linejoin="round"/><path d="M56 18h36" stroke="#13233a" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+  <div class="bubble"><span id="fala">Oi! Sou a Tatá exploradora. Vamos aprender a nos orientar?</span></div>
+  <div class="score"><span class="pill" id="stars">★ <b>0</b></span>
+   <button class="ic" id="snd" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path id="sndw" d="M15 8.5q2.5 3.5 0 7M18 6q4.5 6 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button></div>
+</header>
+
+<style>
+main{overflow:auto;overscroll-behavior:contain}
+.wrap{max-width:1120px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+.intro h2{font-size:clamp(28px,5vw,42px)}
+.intro p{margin:6px 0 0;max-width:62ch}
+.rosaw{display:grid;gap:18px;align-items:start;margin-top:12px}
+@media(min-width:860px){.rosaw{grid-template-columns:minmax(0,1fr) 380px}}
+.rosebox{background:radial-gradient(circle at 50% 50%,#bfe6c7 0,#8fd0a0 70%);border:4px solid var(--edge);border-radius:28px;box-shadow:0 7px 0 var(--edge);padding:8px;position:relative;transition:background .4s}
+#rose{display:block;width:100%;max-width:min(560px,calc(100dvh - 250px));margin:0 auto;height:auto;touch-action:manipulation}
+#rose .pt{cursor:pointer}
+#rose .pt:hover path,#rose .pt.on path{filter:brightness(1.12)}
+#rose .pt.on .lt{font-size:60px}
+#rose .lt{font:800 46px "Baloo 2",Nunito,sans-serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:7px;transition:font-size .2s}
+#rose .lt.c{font-size:28px}
+#rose .col{transition:opacity .3s}
+.nocol #rose .col{opacity:0;pointer-events:none}
+.sunrow{display:flex;align-items:center;gap:12px;margin-top:10px;padding:0 10px 8px;color:#13233a;font-weight:800}
+.sunrow input{flex:1;accent-color:#e0a400;height:32px}
+.info{display:grid;gap:12px}
+.box{background:var(--pan);border:3px solid var(--edge);border-radius:20px;box-shadow:0 5px 0 var(--edge);padding:14px 16px}
+.box h3{font-size:24px;margin-bottom:6px}
+.dcard{border-top:12px solid var(--c);animation:fade .3s}
+.dcard .big{font:800 48px/1 "Baloo 2",sans-serif;color:var(--c);-webkit-text-stroke:1.5px var(--edge);float:right;margin-left:10px}
+.dcard ul{margin:6px 0 0;padding-left:20px}.dcard li{margin:4px 0}
+.de{background:var(--soft);border-radius:12px;padding:6px 10px;font-weight:800;margin-top:8px}
+.warn{background:#fff3c4;color:#13233a;border:3px dashed #d99a00;border-radius:16px;padding:10px 12px;font-weight:800}
+.mn b{color:var(--c);-webkit-text-stroke:.6px var(--edge);font-size:1.15em}
+.tg{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<main id="main"><div class="wrap" id="view"></div>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30"></canvas></main>
+
+<style>
+.game{display:grid;gap:16px;align-items:start}
+@media(min-width:860px){.game{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}
+.mapbox{position:relative;border:4px solid var(--edge);border-radius:22px;box-shadow:0 7px 0 var(--edge);overflow:hidden;background:#8fd0a0}
+.mapbox svg.map{display:block;width:100%;height:auto}
+.mapbox .o{cursor:pointer}
+.mapbox .o.pick circle.hit{fill:rgba(255,255,255,.35)}
+.mapbox .o.bad{animation:shake .45s}
+.compassbadge{position:absolute;right:10px;top:10px;width:58px;height:58px;background:#fff;border:3px solid #13233a;border-radius:50%;display:grid;place-items:center}
+.compassbadge svg{width:46px;height:46px}
+#tt{transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
+.side{display:grid;gap:14px}
+.qbox h3{font-size:clamp(22px,3.8vw,28px)}
+.qbox small{font-weight:800;opacity:.7;display:block;margin-bottom:4px}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;background:var(--soft);border:3px solid var(--edge);border-radius:14px;padding:6px 10px}
+.steps li.done{opacity:.5;text-decoration:line-through}
+.steps li.now{outline:4px solid var(--pink)}
+.steps .cnt{margin-left:auto;font-size:15px;opacity:.8}
+.chipd{display:inline-grid;place-items:center;min-width:42px;height:34px;border-radius:10px;border:2.5px solid var(--edge);background:var(--c);color:#13233a;font:800 18px "Baloo 2";padding:0 6px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:330px;margin:0 auto;aspect-ratio:1}
+.pad button{min-height:0;padding:2px;font:800 clamp(22px,5vw,30px)/1 "Baloo 2",sans-serif;background:var(--c);color:#13233a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pad button small{font:800 12px Nunito,sans-serif}
+.pad .mid{background:var(--pan);box-shadow:none;border-style:dashed;pointer-events:none;color:var(--ink);font-size:15px}
+.pad .gone{visibility:hidden}
+.pad button.ok{outline:5px solid #2fa864;outline-offset:2px;animation:pop .5s}.pad button.bad{animation:shake .45s;opacity:.55}
+.pad button.hl{outline:5px dashed #2fa864;outline-offset:2px}
+.msg{font-weight:800;font-size:18px;min-height:1.4em;margin:6px 0 0}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--edge);background:var(--pan)}
+.dots i.ok{background:#4cc483}.dots i.help{background:var(--sun)}.dots i.miss{background:#f26b5b}.dots i.cur{box-shadow:0 0 0 3px var(--pink)}
+.seg{display:inline-flex;border:3px solid var(--edge);border-radius:14px;overflow:hidden;box-shadow:0 4px 0 var(--edge)}
+.seg button{border:0;border-radius:0;box-shadow:none;min-height:42px;padding:4px 12px;background:var(--pan);color:var(--ink);font-size:15px}
+.seg button+button{border-left:3px solid var(--edge)}
+.seg button[aria-pressed=true]{background:var(--sun);color:#13233a}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.log{display:flex;flex-wrap:wrap;gap:5px;min-height:38px;margin-top:8px}
+.log .chipd{min-width:34px;height:30px;font-size:15px}
+.res{text-align:center}
+.res h2{font-size:clamp(34px,7vw,48px)}
+.stbig{font-size:40px;letter-spacing:3px;color:var(--sun);-webkit-text-stroke:1.5px var(--edge)}
+.stbig span{opacity:.2}.stbig span.on{opacity:1}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.ans button{min-height:62px;background:var(--pan);color:var(--ink);font-size:19px}
+.ans button.ok{background:#4cc483;color:#13233a;animation:pop .5s}.ans button.bad{background:#f26b5b;color:#13233a;animation:shake .45s}
+.why{margin:12px 0 0;background:var(--soft);border:3px dashed var(--sun);border-radius:16px;padding:10px 14px;font-weight:800;animation:fade .35s}
+@media(max-width:859px){.mapbox{max-width:min(100%,50vh);margin:0 auto}.side{grid-template-columns:minmax(0,1fr) 150px;align-items:start;gap:10px}.side>.box:only-child,.side>.box+.box{grid-column:1/-1}.pad{width:150px;max-width:none;gap:6px}.pad button{font-size:22px;box-shadow:0 3px 0 var(--edge)}.pad button small{display:none}.qbox{padding:10px 12px}.qbox h3{font-size:18px}.qbox small{display:none}.dots{margin-bottom:4px}.steps{gap:5px}.steps li{font-size:14px;padding:4px 6px;gap:6px}.steps .chipd{min-width:28px;height:26px;font-size:14px}.msg{font-size:15px}.hide-m{display:none}.compassbadge{width:44px;height:44px}.compassbadge svg{width:34px;height:34px}}
+</style>
+
+<style>
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--pan);border-top:3px solid var(--edge);padding:6px 6px 8px;z-index:8}
+.nav button{background:none;border:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;line-height:1.1;color:var(--ink);padding:6px 2px;border-radius:14px;min-height:58px;text-align:center}
+.nav button svg{width:26px;height:26px}
+.nav button[aria-selected=true]{background:var(--sun);color:#13233a;box-shadow:inset 0 0 0 3px var(--edge)}
+</style>
+<nav class="nav" role="tablist">
+  <button data-mode="rosa" role="tab"><svg viewBox="0 0 26 26" fill="currentColor"><path d="M13 1l3 9-3 3-3-3zM13 25l-3-9 3-3 3 3zM1 13l9-3 3 3-3 3zM25 13l-9 3-3-3 3-3z"/></svg>Rosa dos ventos</button>
+  <button data-mode="onde" role="tab"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13" cy="13" r="10"/><circle cx="13" cy="13" r="5"/><circle cx="13" cy="13" r="1.5" fill="currentColor"/></svg>Que lado?</button>
+  <button data-mode="caminho" role="tab"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V12h10V4h8"/><path d="M19 1l3 3-3 3"/></svg>Siga as ordens</button>
+  <button data-mode="tesouro" role="tab"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="10" width="20" height="12" rx="2"/><path d="M3 15h20M5 10q8-8 16 0"/><rect x="11" y="13" width="4" height="5" fill="currentColor"/></svg>Tesouro</button>
+  <button data-mode="quiz" role="tab"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="13" r="10"/><path d="M10.5 10.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1 1-1.1 1.8"/><circle cx="13" cy="18" r=".6" fill="currentColor"/></svg>Quiz</button>
+</nav>
+</div>
+
+<script>
+{
+const DIR={
+ N:{n:'Norte',dx:0,dy:-1,a:0,c:'var(--N)',de:'Norden',dl:'N',main:1,f:['É para onde aponta a agulha da bússola.','Nos mapas, o Norte quase sempre fica em cima.','Se você olha para o Norte, o Leste fica à sua direita.']},
+ NE:{n:'Nordeste',dx:1,dy:-1,a:45,c:'var(--X)',de:'Nordosten',dl:'NO',f:['Fica entre o Norte e o Leste.','É um ponto colateral: fica no meio de dois pontos cardinais.']},
+ L:{n:'Leste',dx:1,dy:0,a:90,c:'var(--L)',de:'Osten',dl:'O',main:1,f:['É onde o Sol nasce, de manhã.','Também é chamado de Este ou Oriente.','O Leste é o oposto do Oeste.']},
+ SE:{n:'Sudeste',dx:1,dy:1,a:135,c:'var(--X)',de:'Südosten',dl:'SO',f:['Fica entre o Sul e o Leste.','É um ponto colateral: fica no meio de dois pontos cardinais.']},
+ S:{n:'Sul',dx:0,dy:1,a:180,c:'var(--S)',de:'Süden',dl:'S',main:1,f:['É o oposto do Norte.','Nos mapas, o Sul fica embaixo.','Na Alemanha, ao meio-dia o Sol aparece para o lado Sul.']},
+ SO:{n:'Sudoeste',dx:-1,dy:1,a:225,c:'var(--X)',de:'Südwesten',dl:'SW',f:['Fica entre o Sul e o Oeste.','É um ponto colateral: fica no meio de dois pontos cardinais.']},
+ O:{n:'Oeste',dx:-1,dy:0,a:270,c:'var(--O)',de:'Westen',dl:'W',main:1,f:['É onde o Sol se põe, no fim da tarde.','Também é chamado de Ocidente.','O Oeste é o oposto do Leste.']},
+ NO:{n:'Noroeste',dx:-1,dy:-1,a:315,c:'var(--X)',de:'Nordwesten',dl:'NW',f:['Fica entre o Norte e o Oeste.','É um ponto colateral: fica no meio de dois pontos cardinais.']}
+};
+const CARD=['N','L','S','O'],ALL=['N','NE','L','SE','S','SO','O','NO'];
+const OBJ={arvore:{n:'árvore',a:'a'},casa:{n:'casa',a:'a'},lago:{n:'lago',a:'o'},montanha:{n:'montanha',a:'a'},escola:{n:'escola',a:'a'},jardim:{n:'jardim',a:'o'},barco:{n:'barco',a:'o'},castelo:{n:'castelo',a:'o'}};
+const OK=Object.keys(OBJ);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+let ST={stars:0,lv:1,best:{},sound:true};
+try{const v=JSON.parse(localStorage.getItem('pontosTata1')||'{}');for(const k in ST)if(v[k]!==undefined&&typeof v[k]===typeof ST[k])ST[k]=v[k]}catch(e){}
+const save=()=>{try{localStorage.setItem('pontosTata1',JSON.stringify(ST))}catch(e){}};
+
+/* som, voz, confete, Tatá */
+let AC=null;
+function tone(seq){if(!ST.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.01;
+ for(const[f,d,st,type,vol,f2]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+st+d);g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(vol||.15,t0+st+.02);g.gain.exponentialRampToValueAtTime(.001,t0+st+d);o.connect(g);g.connect(AC.destination);o.start(t0+st);o.stop(t0+st+d+.05)}}catch(e){}}
+const SFX={tap:()=>tone([[700,.07,0,'triangle',.1]]),step:()=>tone([[440,.07,0,'triangle',.12,560]]),bump:()=>tone([[160,.12,0,'square',.07]]),ok:()=>tone([[523,.12,0],[659,.12,.1],[784,.25,.2]]),no:()=>tone([[240,.16,0,'square',.05],[190,.22,.12,'square',.04]]),win:()=>tone([[523,.14,0],[659,.14,.14],[784,.14,.28],[1047,.5,.42]])};
+const canTalk='speechSynthesis' in window;
+function speak(s){if(!canTalk)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='pt-BR';const vs=speechSynthesis.getVoices();const v=vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+const fx=$('#fx'),cx=fx.getContext('2d');let parts=[],fxOn=false;
+function sizeFx(){const d=devicePixelRatio||1;fx.width=innerWidth*d;fx.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
+function burst(x,y,n){if(RM)return;if(x==null){x=innerWidth/2;y=innerHeight*.4}const cols=['#ffc93c','#ff6fae','#4cc483','#5aa9ff','#f8a541','#a98ce8'];for(let i=0;i<(n||40);i++){const a=Math.random()*Math.PI*2,s=3+Math.random()*7;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5,w:4+Math.random()*5,c:cols[i%cols.length],l:55+Math.random()*35,a:Math.random()*6})}if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.l-->0);for(const p of parts){p.vy+=.28;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);cx.restore()}if(parts.length)requestAnimationFrame(fxLoop);else{fxOn=false;cx.clearRect(0,0,innerWidth,innerHeight)}}
+let moodT=null;
+function say(s,m){const f=$('#fala');f.textContent=s;f.classList.remove('in');void f.offsetWidth;f.classList.add('in');if(m){const el=$('#tata');el.classList.remove('hop','sad');void el.getBoundingClientRect();el.classList.add(m);clearTimeout(moodT);moodT=setTimeout(()=>el.classList.remove(m),900)}}
+function bump(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+function addStar(n){ST.stars+=n||1;save();$('#stars b').textContent=ST.stars;bump($('#stars'))}
+const chip=d=>`<span class="chipd" style="--c:${DIR[d].c}">${d}</span>`;
+
+/* rosa dos ventos */
+const P=(a,r)=>[Math.sin(a*Math.PI/180)*r,-Math.cos(a*Math.PI/180)*r];
+function pointSVG(d){const D=DIR[d],long=!!D.main,r=long?178:112,w=long?30:22,[tx,ty]=P(D.a,r),[lx,ly]=P(D.a-45,w),[rx,ry]=P(D.a+45,w),[sx,sy]=P(D.a,long?222:150);
+ const col=long?`var(--${d})`:'#7f978a';
+ return `<g class="pt ${long?'':'col'}" data-dir="${d}" role="button" aria-label="${D.n}"><path d="M0 0L${tx} ${ty}L${lx} ${ly}Z" fill="${col}" stroke="#13233a" stroke-width="3" stroke-linejoin="round"/><path d="M0 0L${tx} ${ty}L${rx} ${ry}Z" fill="${col}" stroke="#13233a" stroke-width="3" stroke-linejoin="round" style="filter:brightness(.78)"/>
+ <circle cx="${sx}" cy="${sy}" r="${long?36:26}" fill="transparent"/><text class="lt ${long?'':'c'}" x="${sx}" y="${sy}" fill="${long?`var(--${d})`:'#3d5a4b'}">${d}</text></g>`}
+function viewRosa(){
+ $('#view').innerHTML=`<div class="intro"><h2>A rosa dos ventos</h2><p>Toque numa ponta da rosa para conhecer cada direção. Arraste o Sol para ver o caminho dele durante o dia.</p></div>
+ <div class="rosaw"><div class="rosebox" id="rosebox"><svg id="rose" viewBox="-290 -290 580 580" aria-label="Rosa dos ventos">
+  <circle r="196" fill="#fff" fill-opacity=".55" stroke="#13233a" stroke-width="3"/>
+  ${Array.from({length:32},(_,i)=>{const[a1,b1]=P(i*11.25,196),[a2,b2]=P(i*11.25,i%4?186:176);return `<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="#13233a" stroke-width="${i%4?1.5:3}"/>`}).join('')}
+  ${['NE','SE','SO','NO','N','L','S','O'].map(pointSVG).join('')}
+  <circle r="20" fill="#ffc93c" stroke="#13233a" stroke-width="3"/>
+  <g id="sunG" style="transition:transform .2s"><circle r="20" fill="#ffc93c" stroke="#13233a" stroke-width="3"/>${Array.from({length:8},(_,i)=>{const[a,b]=P(i*45,26),[c,d]=P(i*45,34);return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#e0a400" stroke-width="4" stroke-linecap="round"/>`}).join('')}</g>
+ </svg>
+ <div class="sunrow"><span>Manhã</span><input type="range" id="sunR" min="0" max="100" value="0" aria-label="Hora do dia"><span>Tarde</span></div></div>
+ <div class="info"><div class="box" id="dinfo"></div>
+  <div class="box"><h3>Truque do corpo</h3><p style="margin:0">Abra os braços. O braço <b>direito</b> aponta para onde o Sol nasce: o <b style="color:var(--L)">Leste</b>. Então na sua frente fica o <b style="color:var(--N)">Norte</b>, atrás fica o <b style="color:var(--S)">Sul</b> e o braço esquerdo aponta para o <b style="color:var(--O)">Oeste</b>.</p></div>
+  <div class="box mn"><h3>Frase para decorar</h3><p style="margin:0">Girando como o relógio, a partir do Norte: <b style="--c:var(--N)">N</b>ossa <b style="--c:var(--L)">L</b>inda <b style="--c:var(--S)">S</b>opa de <b style="--c:var(--O)">O</b>vo!</p><p style="margin:8px 0 0">Na escola, em alemão: <b style="--c:var(--N)">N</b>ie <b style="--c:var(--L)">O</b>hne <b style="--c:var(--S)">S</b>eife <b style="--c:var(--O)">W</b>aschen.</p></div>
+  <div class="warn">Cuidado! Em alemão, <b>O</b> é <b>Osten</b>, que é o <b>Leste</b>. Em português, <b>O</b> é <b>Oeste</b>. O Oeste em alemão é <b>W</b>, de Westen.</div>
+  <div class="tg"><button class="ghost" data-act="col" id="colBtn">Mostrar os colaterais</button></div></div></div>`;
+ document.body.classList.toggle('nocol',!showCol);$('#colBtn').textContent=showCol?'Esconder os colaterais':'Mostrar os colaterais';
+ dinfo(null);sunMove(0);
+ $('#rose').addEventListener('click',e=>{const g=e.target.closest('.pt');if(g){SFX.tap();dinfo(g.dataset.dir);speak(DIR[g.dataset.dir].n)}});
+ $('#sunR').addEventListener('input',e=>sunMove(+e.target.value));
+ say('Toque nas pontas da rosa dos ventos!')}
+let showCol=false;
+function dinfo(d){$$('#rose .pt').forEach(g=>g.classList.toggle('on',g.dataset.dir===d));
+ if(!d){$('#dinfo').innerHTML=`<h3>Os 4 pontos cardinais</h3><p style="margin:0">${CARD.map(chip).join(' ')}</p><p style="margin:8px 0 0"><b>N</b>orte, <b>L</b>este, <b>S</b>ul e <b>O</b>este. Entre eles ficam os <b>pontos colaterais</b>: Nordeste, Sudeste, Sudoeste e Noroeste.</p>`;return}
+ const D=DIR[d];$('#dinfo').innerHTML=`<div class="dcard" style="--c:${D.c};margin:-14px -16px 0;padding:14px 16px;border-radius:17px 17px 0 0"><span class="big">${d}</span><h3>${D.n}</h3><p style="margin:0;font-weight:800">${D.main?'Ponto cardinal':'Ponto colateral'}</p><ul>${D.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="de">Em alemão: ${D.de} (${D.dl})</div></div>`;
+ say(`${D.n}! ${D.f[0]}`)}
+function sunMove(v){const a=90+v*1.8,[x,y]=P(a,258);const g=$('#sunG');if(g)g.setAttribute('transform',`translate(${x} ${y})`);
+ const b=$('#rosebox');if(b)b.style.background=v<15||v>85?'radial-gradient(circle,#ffe3b8 0,#f7b98a 75%)':'radial-gradient(circle at 50% 50%,#bfe6c7 0,#8fd0a0 70%)';
+ if(v<15)say('De manhã, o Sol nasce no Leste.');else if(v>40&&v<60)say('Ao meio-dia, na Alemanha, o Sol fica para o lado Sul.');else if(v>85)say('No fim da tarde, o Sol se põe no Oeste.')}
+
+/* mapa */
+const G=7,T=100;
+function objSVG(k){
+ if(k==='arvore')return `<rect x="-7" y="5" width="14" height="30" rx="3" fill="#8e5f3b" stroke="#13233a" stroke-width="3"/><circle cy="-8" r="26" fill="#2fa864" stroke="#13233a" stroke-width="3"/><circle cx="-8" cy="-14" r="7" fill="#5fd08a"/>`;
+ if(k==='casa')return `<rect x="-26" y="-6" width="52" height="38" fill="#ffe0a8" stroke="#13233a" stroke-width="3"/><path d="M-34-4L0-34L34-4Z" fill="#f26b5b" stroke="#13233a" stroke-width="3" stroke-linejoin="round"/><rect x="-7" y="10" width="14" height="22" fill="#8e5f3b" stroke="#13233a" stroke-width="2.5"/>`;
+ if(k==='lago')return `<ellipse rx="38" ry="26" fill="#5aa9ff" stroke="#13233a" stroke-width="3"/><path d="M-20-4q6-5 12 0M4 8q6-5 12 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ if(k==='montanha')return `<path d="M-40 32L-4-34L36 32Z" fill="#9aa7b8" stroke="#13233a" stroke-width="3" stroke-linejoin="round"/><path d="M-16-12L-4-34L8-12L0-16L-8-10Z" fill="#fff" stroke="#13233a" stroke-width="2" stroke-linejoin="round"/>`;
+ if(k==='escola')return `<rect x="-32" y="-12" width="64" height="44" fill="#ffc93c" stroke="#13233a" stroke-width="3"/><rect x="-24" y="-2" width="12" height="12" fill="#bfe3ff" stroke="#13233a" stroke-width="2"/><rect x="12" y="-2" width="12" height="12" fill="#bfe3ff" stroke="#13233a" stroke-width="2"/><rect x="-7" y="12" width="14" height="20" fill="#8e5f3b" stroke="#13233a" stroke-width="2"/><path d="M0-12V-38" stroke="#13233a" stroke-width="3"/><path d="M0-38h18l-4 6 4 6H0z" fill="#f26b5b" stroke="#13233a" stroke-width="2"/>`;
+ if(k==='jardim')return `${[[-18,-8,'#ff6fae'],[16,-12,'#ffc93c'],[0,12,'#a98ce8'],[-20,18,'#f8a541'],[20,16,'#f26b5b']].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>{const[px,py]=P(a,8);return `<circle cx="${px}" cy="${py}" r="6" fill="${c}" stroke="#13233a" stroke-width="1.5"/>`}).join('')}<circle r="4" fill="#fff6c4" stroke="#13233a" stroke-width="1.5"/></g>`).join('')}`;
+ if(k==='barco')return `<path d="M-34 6h68l-12 22h-44z" fill="#c8693d" stroke="#13233a" stroke-width="3" stroke-linejoin="round"/><path d="M0 6V-34" stroke="#13233a" stroke-width="3"/><path d="M2-32L28 2H2z" fill="#fff" stroke="#13233a" stroke-width="2.5" stroke-linejoin="round"/>`;
+ if(k==='castelo')return `<path d="M-32 32V-18h10v8h10v-8h24v8h10v-8h10v50z" fill="#c2bedb" stroke="#13233a" stroke-width="3" stroke-linejoin="round"/><path d="M-8 32v-16a8 8 0 0 1 16 0v16" fill="#6b4a2f" stroke="#13233a" stroke-width="2.5"/>`;
+ if(k==='tesouro')return `<rect x="-30" y="-6" width="60" height="36" rx="4" fill="#c8693d" stroke="#13233a" stroke-width="3"/><path d="M-30-6q30-30 60 0z" fill="#e08a4f" stroke="#13233a" stroke-width="3"/><rect x="-30" y="2" width="60" height="6" fill="#ffc93c" stroke="#13233a" stroke-width="2"/><rect x="-6" y="0" width="12" height="14" rx="2" fill="#ffc93c" stroke="#13233a" stroke-width="2"/>`;
+ if(k==='pedra')return `<path d="M-36 26q-6-26 12-40q20-14 38 0q16 14 6 40z" fill="#8d96a3" stroke="#13233a" stroke-width="3" stroke-linejoin="round"/><path d="M-10-6q8-6 16 0" stroke="#c7ced8" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ return ''}
+function tataSVG(){return `<g id="tt"><g id="ttr"><ellipse cx="-24" cy="-22" rx="9" ry="7" fill="#8fd694" stroke="#13233a" stroke-width="2.5"/><ellipse cx="24" cy="-22" rx="9" ry="7" fill="#8fd694" stroke="#13233a" stroke-width="2.5"/><ellipse cx="-24" cy="22" rx="9" ry="7" fill="#8fd694" stroke="#13233a" stroke-width="2.5"/><ellipse cx="24" cy="22" rx="9" ry="7" fill="#8fd694" stroke="#13233a" stroke-width="2.5"/>
+ <circle cy="-36" r="13" fill="#8fd694" stroke="#13233a" stroke-width="3"/><circle cx="-5" cy="-40" r="2.5" fill="#13233a"/><circle cx="5" cy="-40" r="2.5" fill="#13233a"/>
+ <circle r="30" fill="#3bb273" stroke="#13233a" stroke-width="3"/><path d="M-14-14h28v28h-28z" fill="none" stroke="#1e7a4a" stroke-width="3" transform="rotate(45)"/></g></g>`}
+function mapSVG(m){let s=`<svg class="map" viewBox="0 0 ${G*T} ${G*T}" aria-label="Mapa">`;
+ for(let y=0;y<G;y++)for(let x=0;x<G;x++)s+=`<rect x="${x*T}" y="${y*T}" width="${T}" height="${T}" fill="${(x+y)%2?'#8fd0a0':'#9bd8aa'}"/>`;
+ for(let i=1;i<G;i++)s+=`<line x1="${i*T}" y1="0" x2="${i*T}" y2="${G*T}" stroke="#13233a" stroke-opacity=".12" stroke-width="2"/><line y1="${i*T}" x1="0" y2="${i*T}" x2="${G*T}" stroke="#13233a" stroke-opacity=".12" stroke-width="2"/>`;
+ if(m.trail)s+=`<path id="trail" d="" fill="none" stroke="#ffc93c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 18"/>`;
+ for(const o of m.objs)s+=`<g class="o" data-o="${o.k}" data-x="${o.x}" data-y="${o.y}" transform="translate(${o.x*T+50} ${o.y*T+50})"><circle class="hit" r="48" fill="transparent"/>${objSVG(o.k)}</g>`;
+ s+=tataSVG()+`</svg><div class="compassbadge" aria-hidden="true"><svg viewBox="-30 -30 60 60"><path d="M0-26L7 0H-7z" fill="#f26b5b" stroke="#13233a" stroke-width="2"/><path d="M0 26L7 0H-7z" fill="#fff" stroke="#13233a" stroke-width="2"/><text y="-8" text-anchor="middle" font-size="0" fill="#13233a">N</text></svg></div>`;
+ return s}
+function placeTata(x,y,face,instant){const t=$('#tt');if(!t)return;t.style.transition=instant?'none':'';t.style.transform=`translate(${x*T+50}px,${y*T+50}px)`;$('#ttr').setAttribute('transform',`rotate(${DIR[face||'N'].a})`);if(instant){void t.getBoundingClientRect();t.style.transition=''}}
+function drawTrail(path){const p=$('#trail');if(p)p.setAttribute('d',path.map((q,i)=>`${i?'L':'M'}${q[0]*T+50} ${q[1]*T+50}`).join(''))}
+function padHTML(only,ans){const cells=['NO','N','NE','O',null,'L','SO','S','SE'];
+ return `<div class="pad">${cells.map(d=>d?`<button data-pad="${d}" style="--c:${DIR[d].c}" class="${only.includes(d)?'':'gone'}" aria-label="${DIR[d].n}">${d}<small>${DIR[d].n}</small></button>`:`<button class="mid" tabindex="-1">Tatá</button>`).join('')}</div>`}
+function levelBar(){return `<div class="bar"><div class="seg">${['Fácil','Difícil'].map((n,i)=>`<button data-lv="${i+1}" aria-pressed="${ST.lv===i+1}">${n}${i?' (com colaterais)':''}</button>`).join('')}</div></div>`}
+
+/* modo: que lado? */
+let M=null;
+function viewOnde(){M={type:'onde',i:0,res:[]};nextOnde()}
+function nextOnde(){if(M.i>=10)return endRound('onde',M.res,10);
+ const dirs=ST.lv===2?ALL:CARD,ks=mix(OK);const used=mix(dirs).slice(0,ST.lv===2?4:3);
+ const objs=used.map((d,j)=>{const D=DIR[d],dist=D.main?R(1,3):R(1,2);return{k:ks[j],x:3+D.dx*dist,y:3+D.dy*dist,d}});
+ const t=pick(objs),kind=Math.random()<.65?'qual':'oque';Object.assign(M,{objs,t,kind,tries:0,lock:false});
+ $('#view').innerHTML=`${levelBar()}<div class="game"><div class="mapbox">${mapSVG({objs})}</div><div class="side"><div class="box qbox"><div class="dots">${Array.from({length:10},(_,i)=>`<i class="${M.res[i]||(i===M.i?'cur':'')}"></i>`).join('')}</div>
+ <small>Pergunta ${M.i+1} de 10</small><h3>${kind==='qual'?`Para que lado da Tatá fica ${OBJ[t.k].a} ${OBJ[t.k].n}?`:`O que fica ao ${DIR[t.d].n} da Tatá? Toque no mapa.`}</h3><p class="msg" id="msg"></p></div>
+ ${kind==='qual'?padHTML(dirs):`<div class="box"><p style="margin:0;font-weight:800">Lembre: no mapa o Norte fica em cima. ${chip(t.d)} = ${DIR[t.d].n}</p></div>`}</div></div>`;
+ placeTata(3,3,'N',true);say(kind==='qual'?`Para que lado fica ${OBJ[t.k].a} ${OBJ[t.k].n}?`:`O que fica ao ${DIR[t.d].n}?`)}
+function ondeAns(v,btn,e){if(!M||M.lock)return;const t=M.t,right=M.kind==='qual'?v===t.d:v===t.k;
+ if(right){M.lock=true;M.res[M.i]=M.tries===0?'ok':'help';if(!M.tries)addStar();SFX.ok();burst(e.clientX,e.clientY,40);
+  if(btn)btn.classList.add('ok');placeTata(3,3,t.d);$('#msg').textContent=`Isso! ${cap(OBJ[t.k].a)} ${OBJ[t.k].n} fica ao ${DIR[t.d].n}.`;say(pick(['Certo!','Muito bem!','Isso aí!','Perfeito!']),'hop');
+  setTimeout(()=>{if(M&&M.type==='onde'){M.i++;nextOnde()}},1500)}
+ else{M.tries++;SFX.no();if(btn){btn.classList.add('bad');btn.disabled=true}
+  const hint=M.kind==='qual'?(t.d.includes('N')?'Fica para cima no mapa.':t.d.includes('S')?'Fica para baixo no mapa.':'')+(t.d.includes('L')||t.d==='NE'||t.d==='SE'?' Para a direita: Leste.':t.d.includes('O')?' Para a esquerda: Oeste.':''):`O ${DIR[t.d].n} fica ${{N:'para cima',S:'para baixo',L:'para a direita',O:'para a esquerda',NE:'para cima e para a direita',NO:'para cima e para a esquerda',SE:'para baixo e para a direita',SO:'para baixo e para a esquerda'}[t.d]} no mapa.`;
+  $('#msg').textContent=`Quase! ${hint}`;say('Quase! Olha a dica.','sad');
+  if(M.tries>=2){M.lock=true;M.res[M.i]='miss';if(M.kind==='qual'){const b=$(`.pad [data-pad="${t.d}"]`);if(b)b.classList.add('hl')}else{const g=$(`.o[data-o="${t.k}"]`);if(g)g.classList.add('pick')}
+   $('#msg').textContent=`A resposta era: ${M.kind==='qual'?DIR[t.d].n:OBJ[t.k].a+' '+OBJ[t.k].n}.`;setTimeout(()=>{if(M&&M.type==='onde'){M.i++;nextOnde()}},2300)}}}
+
+/* modo: siga as ordens */
+function viewCaminho(){M={type:'caminho',i:0,res:[]};nextCaminho()}
+function nextCaminho(){if(M.i>=6)return endRound('caminho',M.res,6);
+ let legs,sx,sy,ex,ey;
+ for(let n=0;n<200;n++){sx=R(0,6);sy=R(0,6);let x=sx,y=sy;legs=[];let ok=true,last=null;const nl=ST.lv===2?3:2;
+  for(let j=0;j<nl;j++){const opts=CARD.filter(d=>d!==last&&!(last&&DIR[d].dx===-DIR[last].dx&&DIR[d].dy===-DIR[last].dy));const d=pick(opts),k=R(1,3),nx=x+DIR[d].dx*k,ny=y+DIR[d].dy*k;if(nx<0||nx>6||ny<0||ny>6){ok=false;break}legs.push([d,k]);x=nx;y=ny;last=d}
+  if(ok&&(x!==sx||y!==sy)){ex=x;ey=y;break}}
+ const ks=mix(OK),objs=[{k:ks[0],x:ex,y:ey}];
+ for(let j=1;j<4;j++){let ox,oy;do{ox=R(0,6);oy=R(0,6)}while((ox===ex&&oy===ey)||(ox===sx&&oy===sy)||objs.some(o=>o.x===ox&&o.y===oy));objs.push({k:ks[j],x:ox,y:oy})}
+ Object.assign(M,{legs,leg:0,done:0,x:sx,y:sy,face:'N',objs,target:objs[0],path:[[sx,sy]],tries:0,lock:false});
+ $('#view').innerHTML=`${levelBar()}<div class="game"><div class="mapbox">${mapSVG({objs,trail:1})}</div><div class="side"><div class="box qbox"><div class="dots">${Array.from({length:6},(_,i)=>`<i class="${M.res[i]||(i===M.i?'cur':'')}"></i>`).join('')}</div>
+ <small>Missão ${M.i+1} de 6</small><h3>Siga as ordens com a bússola. Aonde a Tatá vai chegar?</h3><ol class="steps" id="steps"></ol><p class="msg" id="msg"></p></div>${padHTML(CARD)}</div></div>`;
+ placeTata(sx,sy,'N',true);drawTrail(M.path);renderSteps();say('Siga as ordens, uma casa de cada vez!')}
+function renderSteps(){$('#steps').innerHTML=M.legs.map(([d,k],i)=>`<li class="${i<M.leg?'done':i===M.leg?'now':''}">${chip(d)} Ande ${k} ${k===1?'casa':'casas'} para o ${DIR[d].n}<span class="cnt">${i===M.leg?`${M.done}/${k}`:''}</span></li>`).join('')}
+function caminhoMove(d,btn,e){if(!M||M.lock)return;const [want,k]=M.legs[M.leg];
+ if(d!==want){M.tries++;SFX.bump();btn.classList.remove('bad');void btn.offsetWidth;btn.classList.add('bad');setTimeout(()=>btn.classList.remove('bad'),500);
+  $('#msg').textContent=`Ops! Agora é para o ${DIR[want].n}: ${{N:'para cima',S:'para baixo',L:'para a direita',O:'para a esquerda'}[want]} no mapa.`;say(`Para o ${DIR[want].n}!`,'sad');return}
+ M.x+=DIR[d].dx;M.y+=DIR[d].dy;M.face=d;M.done++;M.path.push([M.x,M.y]);placeTata(M.x,M.y,d);drawTrail(M.path);SFX.step();$('#msg').textContent='';
+ if(M.done>=k){M.leg++;M.done=0}renderSteps();
+ if(M.leg>=M.legs.length){M.lock=true;M.res[M.i]=M.tries===0?'ok':'help';if(!M.tries)addStar();const o=M.target;SFX.ok();burst(e.clientX,e.clientY,50);
+  $('#msg').textContent=`Chegou! A Tatá encontrou ${OBJ[o.k].a} ${OBJ[o.k].n}.`;say(`Chegamos ${OBJ[o.k].a==='a'?'na':'no'} ${OBJ[o.k].n}!`,'hop');
+  setTimeout(()=>{if(M&&M.type==='caminho'){M.i++;nextCaminho()}},1900)}}
+
+/* modo: tesouro */
+function bfs(bl,sx,sy,tx,ty){const q=[[sx,sy,0]],seen=new Set([sx+','+sy]);while(q.length){const[x,y,d]=q.shift();if(x===tx&&y===ty)return d;for(const c of CARD){const nx=x+DIR[c].dx,ny=y+DIR[c].dy,k=nx+','+ny;if(nx<0||ny<0||nx>6||ny>6||bl.has(k)||seen.has(k))continue;seen.add(k);q.push([nx,ny,d+1])}}return -1}
+function viewTesouro(){M={type:'tesouro',i:0,res:[],tot:0};nextTesouro()}
+function nextTesouro(){if(M.i>=4)return endRound('tesouro',M.res,4,M.tot);
+ let bl,sx,sy,tx,ty,best;
+ for(let n=0;n<300;n++){bl=new Set();sx=R(0,1);sy=R(5,6);tx=R(5,6);ty=R(0,1);const nb=R(9,13);while(bl.size<nb){const x=R(0,6),y=R(0,6);if((x===sx&&y===sy)||(x===tx&&y===ty))continue;bl.add(x+','+y)}best=bfs(bl,sx,sy,tx,ty);if(best>0&&best<=12)break}
+ const objs=[...bl].map(s=>{const[x,y]=s.split(',').map(Number);return{k:Math.random()<.5?'pedra':(Math.random()<.5?'arvore':'lago'),x,y}});objs.push({k:'tesouro',x:tx,y:ty});
+ Object.assign(M,{bl,x:sx,y:sy,tx,ty,best,steps:[],path:[[sx,sy]],face:'N',lock:false,objs});
+ $('#view').innerHTML=`<div class="game"><div class="mapbox">${mapSVG({objs,trail:1})}</div><div class="side"><div class="box qbox"><div class="dots">${Array.from({length:4},(_,i)=>`<i class="${M.res[i]||(i===M.i?'cur':'')}"></i>`).join('')}</div>
+ <small>Mapa ${M.i+1} de 4</small><h3>Leve a Tatá até o tesouro! Desvie das pedras, árvores e lagos.</h3><p class="hide-m" style="margin:6px 0 0;font-weight:700">Use o menor número de passos que conseguir.</p>
+ <div class="log" id="log"></div><p class="msg" id="msg"></p><div class="tg"><button class="ghost sm" data-act="desfazer" style="min-height:42px;padding:4px 14px;font-size:15px">Desfazer</button></div></div>${padHTML(CARD)}</div></div>`;
+ placeTata(sx,sy,'N',true);drawTrail(M.path);say('Encontre o caminho até o tesouro!')}
+function tesouroMove(d,btn,e){if(!M||M.lock)return;const nx=M.x+DIR[d].dx,ny=M.y+DIR[d].dy;
+ if(nx<0||ny<0||nx>6||ny>6||M.bl.has(nx+','+ny)){SFX.bump();placeTata(M.x,M.y,d);$('#msg').textContent=nx<0||ny<0||nx>6||ny>6?'Aí é a borda do mapa!':'Tem algo bloqueando para o '+DIR[d].n+'.';return}
+ M.x=nx;M.y=ny;M.face=d;M.steps.push(d);M.path.push([nx,ny]);placeTata(nx,ny,d);drawTrail(M.path);SFX.step();$('#msg').textContent='';
+ $('#log').innerHTML=M.steps.map(chip).join('');
+ if(nx===M.tx&&ny===M.ty){M.lock=true;const n=M.steps.length,st=n<=M.best?3:n<=M.best+4?2:1;M.tot+=st;addStar(st);M.res[M.i]=st===3?'ok':'help';SFX.win();burst(e.clientX,e.clientY,80);
+  $('#msg').innerHTML=`Tesouro encontrado em ${n} passos! ${'★'.repeat(st)}${st<3?` O caminho mais curto tinha ${M.best}.`:''}`;say(st===3?'Caminho perfeito!':'Achou o tesouro!','hop');
+  $('.side .tg').innerHTML=`<button data-act="prox-tes">${M.i===3?'Ver resultado':'Próximo mapa'}</button>`}}
+function desfazer(){if(!M||M.lock||!M.steps.length)return;M.steps.pop();M.path.pop();const[x,y]=M.path[M.path.length-1];M.x=x;M.y=y;placeTata(x,y,M.steps[M.steps.length-1]||'N');drawTrail(M.path);$('#log').innerHTML=M.steps.map(chip).join('');SFX.tap()}
+
+/* quiz */
+const QB=[
+ {q:'Onde o Sol nasce?',a:'Leste',o:['Norte','Sul','Leste','Oeste'],w:'O Sol nasce no Leste, de manhã.'},
+ {q:'Onde o Sol se põe?',a:'Oeste',o:['Norte','Sul','Leste','Oeste'],w:'O Sol se põe no Oeste, no fim da tarde.'},
+ {q:'Para onde aponta a agulha da bússola?',a:'Norte',o:['Norte','Sul','Leste','Oeste'],w:'A agulha da bússola aponta para o Norte.'},
+ {q:'Qual é o oposto do Norte?',a:'Sul',o:['Leste','Sul','Oeste','Nordeste'],w:'Norte e Sul são opostos.'},
+ {q:'Qual é o oposto do Leste?',a:'Oeste',o:['Norte','Sul','Oeste','Sudeste'],w:'Leste e Oeste são opostos.'},
+ {q:'Nos mapas, o Norte normalmente fica…',a:'em cima',o:['em cima','embaixo','à direita','à esquerda'],w:'Nos mapas, o Norte fica em cima e o Sul embaixo.'},
+ {q:'O que fica entre o Norte e o Leste?',a:'Nordeste',o:['Nordeste','Noroeste','Sudeste','Sudoeste'],w:'Norte + Leste = Nordeste.'},
+ {q:'O que fica entre o Sul e o Oeste?',a:'Sudoeste',o:['Nordeste','Noroeste','Sudeste','Sudoeste'],w:'Sul + Oeste = Sudoeste.'},
+ {q:'Em alemão, "Osten" quer dizer…',a:'Leste',o:['Norte','Sul','Leste','Oeste'],w:'Osten é o Leste. Cuidado: o "O" do alemão é Leste!'},
+ {q:'Em alemão, "Westen" (W) quer dizer…',a:'Oeste',o:['Norte','Sul','Leste','Oeste'],w:'Westen é o Oeste.'},
+ {q:'Você olha para o Norte. O Leste fica…',a:'à sua direita',o:['à sua direita','à sua esquerda','na sua frente','atrás de você'],w:'Olhando para o Norte, o Leste fica à direita e o Oeste à esquerda.'},
+ {q:'Você olha para o Norte. O que fica atrás de você?',a:'o Sul',o:['o Leste','o Oeste','o Sul','o Nordeste'],w:'Atrás do Norte fica o Sul.'},
+ {q:'Quantos são os pontos cardinais?',a:'4',o:['2','4','6','8'],w:'São 4: Norte, Leste, Sul e Oeste.'},
+ {q:'Ao meio-dia, na Alemanha, o Sol fica para o lado…',a:'Sul',o:['Norte','Sul','Leste','Oeste'],w:'Na Alemanha, ao meio-dia, o Sol aparece para o lado Sul.'},
+ {q:'Qual objeto mostra onde fica o Norte?',a:'a bússola',o:['a bússola','o relógio','o termômetro','a régua'],w:'A bússola tem uma agulha que aponta para o Norte.'},
+ {q:'Você olha para o Leste e dá meia-volta. Agora olha para…',a:'o Oeste',o:['o Norte','o Sul','o Leste','o Oeste'],w:'Meia-volta leva você para o lado oposto: de Leste para Oeste.'},
+ {q:'Você olha para o Norte e vira para a direita. Agora olha para…',a:'o Leste',o:['o Leste','o Oeste','o Sul','o Norte'],w:'Do Norte, virando à direita, você olha para o Leste.'},
+ {q:'Como se chamam Nordeste, Sudeste, Sudoeste e Noroeste?',a:'pontos colaterais',o:['pontos cardinais','pontos colaterais','pontos finais','pontos do mapa'],w:'Eles ficam entre os cardinais e se chamam colaterais.'}];
+function viewQuiz(){M={type:'quiz',list:mix(QB).slice(0,10).map(q=>({...q,o:mix(q.o)})),i:0,res:[]};renderQ()}
+function renderQ(){const q=M.list[M.i];M.tries=M.tries||0;
+ $('#view').innerHTML=`<div class="box" style="max-width:720px;margin:0 auto"><div class="dots">${M.list.map((_,i)=>`<i class="${M.res[i]||(i===M.i?'cur':'')}"></i>`).join('')}</div>
+ <h3 style="font-size:clamp(24px,4vw,30px)">${q.q}</h3><div class="ans">${q.o.map(o=>`<button data-qa="${o}" class="${(M.bad||[]).includes(o)?'bad':''}${M.lock&&o===q.a?' ok':''}" ${M.lock||(M.bad||[]).includes(o)?'disabled':''}>${o}</button>`).join('')}</div>
+ ${M.lock?`<p class="why">${q.w}</p><div class="tg" style="justify-content:flex-end;margin-top:12px"><button data-act="qnext">${M.i===9?'Ver resultado':'Próxima pergunta'}</button></div>`:canTalk?`<div class="tg" style="margin-top:12px"><button class="ghost" data-act="qsay" style="min-height:42px;font-size:15px">Ouvir</button></div>`:''}</div>`;
+ if(!M.lock)say(q.q)}
+function quizAns(o,btn){if(!M||M.lock)return;const q=M.list[M.i];
+ if(o===q.a){M.lock=true;M.res[M.i]=M.tries===0?'ok':'help';if(!M.tries)addStar();SFX.ok();const r=btn.getBoundingClientRect();burst(r.left+r.width/2,r.top,40);renderQ();say(pick(['Certo!','Muito bem!','Arrasou!','Isso aí!']),'hop')}
+ else{M.tries++;M.bad=(M.bad||[]).concat(o);SFX.no();if(M.tries>=2){M.lock=true;M.res[M.i]='miss';say('Essa era difícil! Leia a explicação.','sad')}else say('Quase! Tenta de novo.','sad');renderQ()}}
+
+/* fim de rodada */
+function endRound(kind,res,total,tot){const n=tot!=null?tot:res.filter(r=>r==='ok').length,max=tot!=null?total*3:total,key=kind+(kind==='tesouro'||kind==='quiz'?'':ST.lv);
+ if(!(ST.best[key]>=n)){ST.best[key]=n;save()}const ratio=n/max,st=ratio>=.9?3:ratio>=.6?2:1;
+ $('#view').innerHTML=`<div class="box res" style="max-width:640px;margin:20px auto"><h2>${ratio>=.9?'Exploradora de verdade!':'Missão cumprida!'}</h2><div class="stbig">${[0,1,2].map(j=>`<span class="${j<st?'on':''}">★</span>`).join('')}</div>
+ <p style="font-weight:800;font-size:19px">Você fez ${n} de ${max} pontos.${ST.best[key]>n?` Seu recorde é ${ST.best[key]}.`:''}</p>
+ <div class="tg" style="justify-content:center"><button data-act="again">Jogar de novo</button><button class="ghost" data-mode-go="${kind==='onde'?'caminho':kind==='caminho'?'tesouro':kind==='tesouro'?'quiz':'rosa'}">Próximo jogo</button></div></div>`;
+ SFX.win();burst(null,null,ratio>=.6?140:60);say(ratio>=.9?'Você é uma exploradora de verdade!':'Missão cumprida! Vamos de novo?','hop')}
+
+/* navegação */
+let mode='rosa';
+function setMode(m){mode=m;M=null;$$('.nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===m));$('#main').scrollTop=0;
+ if(m==='rosa')viewRosa();else if(m==='onde')viewOnde();else if(m==='caminho')viewCaminho();else if(m==='tesouro')viewTesouro();else viewQuiz()}
+$('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){SFX.tap();setMode(b.dataset.mode)}});
+$('#snd').onclick=()=>{ST.sound=!ST.sound;save();$('#sndw').style.display=ST.sound?'':'none';SFX.tap()};
+document.addEventListener('click',e=>{
+ const o=e.target.closest('.mapbox .o');if(o&&M&&M.type==='onde'&&M.kind==='oque'){if(o.dataset.o!==M.t.k){o.classList.remove('bad');void o.getBoundingClientRect();o.classList.add('bad')}ondeAns(o.dataset.o,null,e);return}
+ const b=e.target.closest('button');if(!b||b.closest('.nav')||b.id==='snd')return;
+ if(b.dataset.pad){const d=b.dataset.pad;if(!M)return;if(M.type==='onde'&&M.kind==='qual')ondeAns(d,b,e);else if(M.type==='caminho')caminhoMove(d,b,e);else if(M.type==='tesouro')tesouroMove(d,b,e);return}
+ if(b.dataset.lv){ST.lv=+b.dataset.lv;save();SFX.tap();setMode(mode);return}
+ if(b.dataset.qa){quizAns(b.dataset.qa,b);return}
+ if(b.dataset.modeGo){SFX.tap();setMode(b.dataset.modeGo);return}
+ const a=b.dataset.act;if(!a)return;
+ if(a==='col'){showCol=!showCol;document.body.classList.toggle('nocol',!showCol);b.textContent=showCol?'Esconder os colaterais':'Mostrar os colaterais';SFX.tap();if(showCol)say('Os colaterais ficam entre os cardinais: NE, SE, SO e NO.')}
+ else if(a==='desfazer')desfazer();
+ else if(a==='prox-tes'){M.i++;SFX.tap();nextTesouro()}
+ else if(a==='qnext'){M.i++;M.tries=0;M.bad=[];M.lock=false;SFX.tap();if(M.i>=10)endRound('quiz',M.res,10);else renderQ()}
+ else if(a==='qsay'&&M)speak(M.list[M.i].q)
+ else if(a==='again')setMode(mode)});
+addEventListener('keydown',e=>{if(!M)return;const km={ArrowUp:'N',ArrowDown:'S',ArrowRight:'L',ArrowLeft:'O'};const d=km[e.key];if(!d)return;const b=$(`.pad [data-pad="${d}"]`);if(b&&!b.classList.contains('gone')&&!b.disabled){e.preventDefault();b.click()}});
+addEventListener('resize',sizeFx);
+$('#stars b').textContent=ST.stars;$('#sndw').style.display=ST.sound?'':'none';sizeFx();document.body.classList.add('nocol');setMode('rosa');
+}
+</script>
+</body>
+</html>
